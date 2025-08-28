@@ -31,7 +31,7 @@ function parse_log_file($log_content) {
       // 
       $entries[] = [
         'datetime' => $match[1],
-        'level' => $match[2],
+        'level'    => $match[2],
         'source'   => $match[3],
         'message'  => $match[4],
       ];
@@ -53,9 +53,47 @@ function count_log_levels($entries) {
 $summary = [];
 $filtered_entries = [];
 $message = '';
+$file_path = '';
 
-// Handle file upload and analysis.
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_FILES['log_file'])) {
+// Handle form submission for filters
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['log_file_path'])) {
+    $file_path = sanitize_input($_POST['log_file_path']);
+    if (file_exists($file_path)) {
+      $log_content = file_get_contents($file_path);
+      $all_entries = parse_log_file($log_content);
+      $summary = count_log_levels($all_entries);
+      $filtered_entries = $all_entries;
+      
+      // Apply filters if they exist.
+      $filter_source = isset($_POST['source']) ? sanitize_input($_POST['source']) : '';
+      $filter_level = isset($_POST['level']) ? sanitize_input($_POST['level']) : '';
+      $filter_keyword = isset($_POST['keyword']) ? sanitize_input($_POST['keyword']) : '';
+
+      if (!empty($filter_source)) {
+        $filtered_entries = array_filter($filtered_entries, function($entry) use ($filter_source) {
+          return $entry['source'] === $filter_source;
+        });
+      } 
+
+      if (!empty($filter_level)) {
+        $filtered_entries = array_filter($filtered_entries, function($entry) use ($filter_level) {
+          return $entry['level'] === $filter_level;
+        });
+      }
+
+      if (!empty($filter_keyword)) {
+        $filtered_entries = array_filter($filtered_entries, function($entry) use ($search_keyword) {
+          // Use preg_match() to find the keyword within the message.
+          $pattern = '/' . preg_quote($search_keyword, '/') . '/i';
+          return preg_match($pattern, $entry['message']);
+        });
+      }
+      $message = "Filters applied successfully.";
+    } else {
+      $message = "Error: Log file not found.";
+    }
+  // Handle initial file upload and analysis.
+  } elseif ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_FILES['log_file'])) {
   // Specifies the path of the file to be uploaded
   $file_path = $upload_dir . basename($_FILES['log_file']['name']);
 
@@ -69,31 +107,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_FILES['log_file'])) {
     $summary  = count_log_levels($all_entries);
     // Filter log entries by date range, log level, or source.
     $filtered_entries = $all_entries;
-
-    // Apply filters if they exist.
-    $filter_source = isset($_POST['source']) ? sanitize_input($_POST['source']) : '';
-    $filter_level = isset($_POST['level']) ? sanitize_input($_POST['level']) : '';
-    $filter_keyword = isset($_POST['keyword']) ? sanitize_input($_POST['keyword']) : '';
-
-    if (!empty($filter_source)) {
-      $filtered_entries = array_filter($filtered_entries, function($entry) use ($filter_source) {
-        return $entry['source'] === $filter_source;
-      });
-    } 
-
-    if (!empty($filter_level)) {
-      $filtered_entries = array_filter($filtered_entries, function($entry) use ($filter_level) {
-        return $entry['level'] === $filter_level;
-      });
-    }
-
-    if (!empty($filter_keyword)) {
-      $filtered_entries = array_filter($filtered_entries, function($entry) use ($search_keyword) {
-        // Use preg_match() to find the keyword within the message.
-        $pattern = '/$' . preg_quote($search_keyword) . '/' . '/i';
-        return preg_match($pattern, $entry['message']);
-      });
-    }
 
     // Output success message if file upload is successful.
     $message = "Log file analyzed successfully. Displaying results.";
@@ -139,7 +152,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_FILES['log_file'])) {
       <?php endif; ?>
     </div>
 
-    <?php if (!empty($all_entries)): ?>
+    <?php if (!empty($summary) && !empty($all_entries)): ?>
     <div class="bg-white p-6 rounded-lg shadow-md mb-8">
       <h2 class="text-xl font-semibold mb-4">Summary of Log Levels</h2>
       <div class="flex flex-wrap gap-4 justify-center">
