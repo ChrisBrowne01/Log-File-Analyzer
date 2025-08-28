@@ -179,6 +179,48 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_FILES['log_file'])) {
         <button type="submit" class="w-full px-4 py-2 bg-green-600 text-white font-semibold rounded-md hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2">Apply Filters</button>
       </form>
     </div>
+
+    <div class="bg-white p-6 rounded-lg shadow-md overflow-x-auto">
+      <h2 class="text-xl font-semibold mb-4">Filtered Log Entries</h2>
+      <table class="min-w-full divide-y divide-gray-200">
+        <thead class="bg-gray-50">
+          <tr>
+            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date & Time</th>
+            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Level</th>
+            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Source</th>
+            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Message</th>
+          </tr>
+        </thead>
+        <tbody class="bg-white divide-y divide-gray-200">
+          <?php if (empty($filtered_entries)): ?>
+            <tr>
+              <td colspan="4" class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-500 text-center">No entries found matching your criteria.</td>
+            </tr>
+          <?php else: ?>
+            <?php foreach ($filtered_entries as $entry): ?>
+              <tr>
+                <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900"><?= htmlspecialchars($entry['datetime']) ?></td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                  <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full 
+                    <?php 
+                      switch($entry['level']) {
+                        case 'INFO': echo 'bg-green-100 text-green-800'; break;
+                        case 'WARN': echo 'bg-yellow-100 text-yellow-800'; break;
+                        case 'ERROR': echo 'bg-red-100 text-red-800'; break;
+                        case 'DEBUG': echo 'bg-blue-100 text-blue-800'; break;
+                      }
+                    ?>">
+                    <?= htmlspecialchars($entry['level']) ?>
+                  </span>
+                </td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500"><?= htmlspecialchars($entry['source']) ?></td>
+                <td class="px-6 py-4 text-sm text-gray-500 max-w-lg truncate"><?= htmlspecialchars($entry['message']) ?></td>
+              </tr>
+            <?php endforeach; ?>
+          <?php endif; ?>
+        </tbody>
+      </table>
+    </div>
     <?php endif; ?>     
   </body>
 </html>
