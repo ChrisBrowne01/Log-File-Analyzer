@@ -152,7 +152,29 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_FILES['log_file'])) {
       </div>
     </div>
 
-
+    <div class="bg-white p-6 rounded-lg shadow-md mb-8">
+      <h2 class="text-xl font-semibold mb-4">Filter and Search</h2>
+      <form action="log_analyzer.php" method="POST" class="space-y-4">
+        <input type="hidden" name="log_file_path" value="<?= htmlspecialchars($file_path) ?>">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div>
+            <label for="level" class="block text-sm font-medium text-gray-700">Filter by Log Level:</label>
+            <select name="level" id="level" class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:border-blue-500 focus:ring-blue-500">
+              <option value="">All Levels</option>
+              <option value="INFO">INFO</option>
+              <option value="WARN">WARN</option>
+              <option value="ERROR">ERROR</option>
+              <option value="DEBUG">DEBUG</option>
+            </select>
+          </div>
+          <div>
+            <label for="source" class="block text-sm font-medium text-gray-700">Filter by Source:</label>
+            <input type="text" name="source" id="source" placeholder="e.g., App, DB" class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:border-blue-500 focus:ring-blue-500">
+          </div>
+        </div>
+        <button type="submit" class="w-full px-4 py-2 bg-green-600 text-white font-semibold rounded-md hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2">Apply Filters</button>
+      </form>
+    </div>
     <?php endif; ?>     
   </body>
 </html>
