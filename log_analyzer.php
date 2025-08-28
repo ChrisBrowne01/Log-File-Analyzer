@@ -4,6 +4,12 @@
  * Description: A PHP script that analyzes a log file using regular expressions to extract and summarize information.
  */
 
+// Set a target directory for uploaded files.
+$upload_dir = 'uploads/';
+if (!is_dir($upload_dir)) {
+  mkdir($upload_dir);
+}
+
 /**
  * Parse the log file and extract date, time, log level, source, and message using regular expressions
  * @param string $filePath The file path name of log file to read.
@@ -38,4 +44,65 @@ function count_log_levels($entries) {
   $counts = array_count_values(array_column($entries, 'level'));
   return $counts;
 }
+
+$summary = [];
+
+// Handle file upload and analysis.
+if ($_SERVER['REQUEST_METHOD'] === 'POST' &&  isset($_FILES['log_file'])) {
+  // Specifies the path of the file to be uploaded
+  $filePath = $upload_dir . basename($_FILES['log_file']['name']);
+
+  // Check for vaild file upload.
+  if (move_uploaded_file($_FILES['log_file']['tmp_name'], $filePath)) {
+    // Upload a log file and read its contents.
+    $log_content = file_get_contents($filePath);
+    // Parse the log file and extract information.
+    $all_entries = parse_log_file($log_content);
+    // View a summary of log levels and their counts.
+    $summary  = count_log_levels($all_entries);
+
+    // Output success message if file upload is successful.
+    $message = "Log file analyzed successfully. Displaying results.";
+  } else {
+    // Output error message if file upload fails.
+    $message = "Error uploading file. Please try again.";
+  }
+}
 ?>
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+      <meta charset="UTF-8">
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <title>Log File Analyzer</title>
+      <script src="https://cdn.tailwindcss.com"></script>
+  </head>
+  <body class="bg-gray-100 text-gray-900 font-sans">
+    <div class="container mx-auto p-4 max-w-7xl">
+    <h1 class="text-3xl font-bold mb-6 text-center">Log File Analyzer</h1>
+    <div class="bg-white p-6 rounded-lg shadow-md mb-8">
+      <h2 class="text-xl font-semibold mb-4">Upload and Analyze Log File</h2>
+      <!-- The form also needs attribute: enctype="multipart/form-data". 
+       It specifies which content-type to use when submitting the form. -->
+      <form action="log_analyzer.php" method="POST" enctype="multipart/form-data" class="space-y-4">
+        <div>
+          <label for="log_file" class="block text-sm font-medium text-gray-700">Log File</label>
+          <input type="file" id="log_file" name="log_file" class="mt-1 block w-full text-sm text-gray-500
+            file:mr-4 file:py-2 file:px-4
+            file:rounded-full file:border-0
+            file:text-sm file:font-semibold
+            file:bg-blue-50 file:text-blue-700
+            hover:file:bg-blue-100" required>
+        </div>
+        <div>
+          <button type="submit" class="w-full px-4 py-2 bg-blue-600 text-white font-semibold rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2">
+            Analyze Log
+          </button>
+        </div>
+      </form>
+      <?php if (!empty($message)): ?>
+        <p class="mt-4 text-center text-green-600 font-medium"><?= $message ?></p>
+      <?php endif; ?>
+    </div>
+  </body>
+</html>
