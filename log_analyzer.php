@@ -105,5 +105,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_FILES['log_file'])) {
         <p class="mt-4 text-center text-green-600 font-medium"><?= $message ?></p>
       <?php endif; ?>
     </div>
+
+    <?php if (!empty($all_entries)): ?>
+    <div class="bg-white p-6 rounded-lg shadow-md mb-8">
+      <h2 class="text-xl font-semibold mb-4">Summary of Log Levels</h2>
+      <div class="flex flex-wrap gap-4 justify-center">
+        <?php foreach ($summary as $level => $count): ?>
+          <div class="bg-gray-200 p-4 rounded-lg flex-1 min-w-[150px] text-center">
+            <span class="block text-sm font-medium text-gray-600"><?= htmlspecialchars($level); ?></span>
+            <span class="block text-2xl font-bold mt-1"><?= htmlspecialchars($count); ?></span>
+          </div>
+        <?php endforeach; ?>
+      </div>
+    </div>
+
+
+    <?php endif; ?>     
   </body>
 </html>
