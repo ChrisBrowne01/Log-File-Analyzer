@@ -51,6 +51,7 @@ function count_log_levels($entries) {
 }
 
 $summary = [];
+$filtered_entries = [];
 $message = '';
 
 // Handle file upload and analysis.
@@ -66,6 +67,33 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_FILES['log_file'])) {
     $all_entries = parse_log_file($log_content);
     // View a summary of log levels and their counts.
     $summary  = count_log_levels($all_entries);
+    // Filter log entries by date range, log level, or source.
+    $filtered_entries = $all_entries;
+
+    // Apply filters if they exist.
+    $filter_source = isset($_POST['source']) ? sanitize_input($_POST['source']) : '';
+    $filter_level = isset($_POST['level']) ? sanitize_input($_POST['level']) : '';
+    $filter_keyword = isset($_POST['keyword']) ? sanitize_input($_POST['keyword']) : '';
+
+    if (!empty($filter_source)) {
+      $filtered_entries = array_filter($filtered_entries, function($entry) use ($filter_source) {
+        return $entry['source'] === $filter_source;
+      });
+    } 
+
+    if (!empty($filter_level)) {
+      $filtered_entries = array_filter($filtered_entries, function($entry) use ($filter_level) {
+        return $entry['level'] === $filter_level;
+      });
+    }
+
+    if (!empty($filter_keyword)) {
+      $filtered_entries = array_filter($filtered_entries, function($entry) use ($search_keyword) {
+        // Use preg_match() to find the keyword within the message.
+        $pattern = '/$' . preg_quote($search_keyword) . '/' . '/i';
+        return preg_match($pattern, $entry['message']);
+      });
+    }
 
     // Output success message if file upload is successful.
     $message = "Log file analyzed successfully. Displaying results.";
