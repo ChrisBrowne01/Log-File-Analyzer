@@ -12,17 +12,17 @@
 function parse_log_file($log_content) {
   $entries = [];
   // The regular expression to match log entries.
-  $pattern = '/^\[(\d{4}-\d{2}-\d{2}) (\d{2}:\d{2}:\d{2})\] \[(INFO|WARN|ERROR|DEBUG)\] \[(\w+)\] (.*)$/m';
+  $pattern = '/^\[(\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2})\] \[(INFO|WARN|ERROR|DEBUG)\] \[(\w+)\] (.*)$/m';
    
   // preg_match_all() finds all matches and populates the $matches array.
   if (preg_match_all($pattern, $log_content, $matches, PREG_SET_ORDER)) {
     foreach ($matches as $match) {
+      // 
       $entries[] = [
-        'date'     => $matches[1],
-        'time'     => $matches[2],
-        'logLevel' => $matches[3],
-        'source'   => $matches[4],
-        'message'  => $matches[5],
+        'datetime' => $match[1],
+        'logLevel' => $match[2],
+        'source'   => $match[3],
+        'message'  => $match[4],
       ];
     }
   }
@@ -38,3 +38,4 @@ function count_log_levels($entries) {
   $counts = array_count_values(array_column($entries, 'level'));
   return $counts;
 }
+?>
