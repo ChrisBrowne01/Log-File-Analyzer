@@ -171,6 +171,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_FILES['log_file'])) {
             <label for="source" class="block text-sm font-medium text-gray-700">Filter by Source:</label>
             <input type="text" name="source" id="source" placeholder="e.g., App, DB" class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:border-blue-500 focus:ring-blue-500">
           </div>
+          <div>
+            <label for="keyword" class="block text-sm font-medium text-gray-700">Searck Keyword:</label>
+            <input type="text" name="keyword" id="keyword" placeholder="e.g., failed, user" class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:border-blue-500 focus:ring-blue-500">
+          </div>
         </div>
         <button type="submit" class="w-full px-4 py-2 bg-green-600 text-white font-semibold rounded-md hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2">Apply Filters</button>
       </form>
