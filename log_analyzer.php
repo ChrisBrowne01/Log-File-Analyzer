@@ -12,7 +12,7 @@ if (!is_dir($upload_dir)) {
 
 /**
  * Parse the log file and extract date, time, log level, source, and message using regular expressions
- * @param string $filePath The file path name of log file to read.
+ * @param string $log_content The file path name of log file to read.
  * @return array An array of parsed log entries.
  */
 function parse_log_file($log_content) {
@@ -26,7 +26,7 @@ function parse_log_file($log_content) {
       // 
       $entries[] = [
         'datetime' => $match[1],
-        'logLevel' => $match[2],
+        'level' => $match[2],
         'source'   => $match[3],
         'message'  => $match[4],
       ];
@@ -46,16 +46,17 @@ function count_log_levels($entries) {
 }
 
 $summary = [];
+$message = '';
 
 // Handle file upload and analysis.
-if ($_SERVER['REQUEST_METHOD'] === 'POST' &&  isset($_FILES['log_file'])) {
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_FILES['log_file'])) {
   // Specifies the path of the file to be uploaded
-  $filePath = $upload_dir . basename($_FILES['log_file']['name']);
+  $file_path = $upload_dir . basename($_FILES['log_file']['name']);
 
   // Check for vaild file upload.
-  if (move_uploaded_file($_FILES['log_file']['tmp_name'], $filePath)) {
+  if (move_uploaded_file($_FILES['log_file']['tmp_name'], $file_path)) {
     // Upload a log file and read its contents.
-    $log_content = file_get_contents($filePath);
+    $log_content = file_get_contents($file_path);
     // Parse the log file and extract information.
     $all_entries = parse_log_file($log_content);
     // View a summary of log levels and their counts.
