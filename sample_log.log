@@ -1,0 +1,11 @@
+[2025-08-28 03:20:01] INFO [System] Server started successfully.
+[2025-08-28 03:20:05] DEBUG [Database] Connecting to database 'main_db'.
+[2025-08-28 03:20:10] INFO [Database] Connection successful.
+[2025-08-28 03:21:15] WARN [Auth] User 'guest' attempted to log in with incorrect password.
+[2025-08-28 03:21:40] INFO [Auth] User 'admin' logged in.
+[2025-08-28 03:22:01] DEBUG [API] Processing API request from IP: 192.168.1.10.
+[2025-08-28 03:22:30] ERROR [Payment] Failed to process transaction for user 'admin'. Reason: Insufficient funds.
+[2025-08-28 03:23:05] INFO [System] Daily backup process initiated.
+[2025-08-28 03:23:12] DEBUG [System] Backup of 'user_data' complete.
+[2025-08-28 03:23:55] WARN [FileIO] File 'config.json' not found. Using default settings.
+[2025-08-28 03:24:20] INFO [System] Server shutdown initiated.
