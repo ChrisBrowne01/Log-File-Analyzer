@@ -10,6 +10,11 @@ if (!is_dir($upload_dir)) {
   mkdir($upload_dir);
 }
 
+// Function to sanitize user input.
+function sanitize_input($data) {
+    return htmlspecialchars(stripslashes(trim($data)));
+}
+
 /**
  * Parse the log file and extract date, time, log level, source, and message using regular expressions
  * @param string $log_content The file path name of log file to read.
